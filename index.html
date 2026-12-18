@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Məktəbəqədər 5 yaşlılar üçün onlayn sınaq</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7ff; margin: 0; padding: 16px; color: #1f2937; }
+    .card { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #1d4ed8; }
+    .sub { margin: 0 0 18px; color: #4b5563; font-size: 15px; }
+    input[type="text"] { width: 100%; padding: 12px 14px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 16px; box-sizing: border-box; }
+    .progress-wrap { background: #e5e7eb; border-radius: 999px; height: 10px; margin: 12px 0 16px; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #3b82f6, #10b981); height: 100%; width: 0%; transition: width .25s ease; }
+    .q { margin: 16px 0; padding: 14px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fafafa; }
+    .q-title { font-weight: 700; margin-bottom: 10px; font-size: 16px; }
+    .opt { display: block; margin: 6px 0; padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; cursor: pointer; font-size: 16px; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .cert { margin-top: 18px; padding: 24px; border-radius: 18px; border: 4px solid #d4af37; background: linear-gradient(135deg, #fffbeb, #fef3c7); text-align: center; }
+    .cert h2 { margin: 0 0 8px; color: #92400e; font-size: 26px; }
+    .gold { color: #b45309; font-weight: 800; font-size: 22px; margin: 8px 0; }
+    .hidden { display: none; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Məktəbəqədər 5 yaşlılar üçün onlayn sınaq. ✨🥰</h1>
+    <p class="sub">Müəllim: Məmmədova Günel • 20 sual × 5 bal = 100 bal</p>
+
+    <div id="startBox">
+      <label for="studentName"><strong>Şagirdin adı və soyadı:</strong></label>
+      <input id="studentName" type="text" placeholder="Məsələn: Əli Həsənov" />
+      <button onclick="startQuiz()">Sınağa başla</button>
+    </div>
+
+    <div id="progressBox" class="hidden">
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+
+    <form id="quizForm" class="hidden"></form>
+    <div id="resultBox" class="hidden"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "1. 🅰️ Hansı hərf A hərfinə aiddir?", opts: ["A", "N", "T"], ans: 0 },
+      { q: "2. 👩‍👧 «Ana» sözü hansı hərflə başlayır?", opts: ["M", "A", "L"], ans: 1 },
+      { q: "3. 🔔 Hansı hərf N səsidir?", opts: ["B", "Y", "N"], ans: 2 },
+      { q: "4. ✋ «Əl» sözü hansı hərflə başlayır?", opts: ["Ə", "I", "T"], ans: 0 },
+      { q: "5. 🐢 Hansı hərf T hərfinə aiddir?", opts: ["İ", "T", "M"], ans: 1 },
+      { q: "6. 🏫 «Məktəb» sözü hansı hərflə başlayır?", opts: ["L", "Y", "M"], ans: 2 },
+      { q: "7. 🌷 Hansı hərf L hərfinə aiddir?", opts: ["L", "N", "B"], ans: 0 },
+      { q: "8. 🦋 Hansı hərf nöqtəli İ-dir?", opts: ["I", "İ", "A"], ans: 1 },
+      { q: "9. 🧶 Hansı hərf nöqtəsiz I-dır?", opts: ["İ", "Ə", "I"], ans: 2 },
+      { q: "10. 🍯 «Bal» sözü hansı hərflə başlayır?", opts: ["B", "T", "M"], ans: 0 },
+      { q: "11. 🛣️ «Yol» sözü hansı hərflə başlayır?", opts: ["N", "Y", "L"], ans: 1 },
+      { q: "12. 🧩 M + A birləşəndə hansı heca alınır?", opts: ["LA", "MA", "NƏ"], ans: 1 },
+      { q: "13. 🎵 L + A birləşəndə hansı heca alınır?", opts: ["Bİ", "MA", "LA"], ans: 2 },
+      { q: "14. 👵 N + Ə birləşəndə hansı heca alınır?", opts: ["NƏ", "LA", "Bİ"], ans: 0 },
+      { q: "15. 🐝 B + İ birləşəndə hansı heca alınır?", opts: ["MA", "Bİ", "LA"], ans: 1 },
+      { q: "16. 🍎🍎 + 🍎 neçə alma edir?", opts: ["2", "3", "4"], ans: 1 },
+      { q: "17. ⭐⭐⭐⭐⭐ (5-dən 2 ulduz çıxanda neçə qalır?)", opts: ["2", "4", "3"], ans: 2 },
+      { q: "18. 🔢 1, 2, 3, ... — 3-dən sonra hansı rəqəm gəlir?", opts: ["4", "2", "5"], ans: 0 },
+      { q: "19. ⚪ Hansı fiqurun küncü yoxdur?", opts: ["Kvadrat", "Dairə", "Üçbucaq"], ans: 1 },
+      { q: "20. 🤔 Hansı artıqdır? (🍎 Alma, 🍐 Armud, 🚗 Maşın, 🍎 Nar)", opts: ["Alma", "Nar", "Maşın"], ans: 2 }
+    ];
+
+    let currentStudent = "";
+
+    function normKey(name) {
+      return "sinaq_done_" + name.trim().toLowerCase().replace(/\s+/g, "_");
+    }
+
+    function updateProgress() {
+      const answered = document.querySelectorAll('#quizForm input[type="radio"]:checked').length;
+      document.getElementById("progressBar").style.width = (answered / questions.length * 100) + "%";
+    }
+
+    function startQuiz() {
+      const name = document.getElementById("studentName").value.trim();
+      if (name.length < 2) {
+        alert("Zəhmət olmasa, şagirdin adını və soyadını yazın.");
+        return;
+      }
+      if (localStorage.getItem(normKey(name))) {
+        alert("Bu adla sınaq artıq tamamlanıb. Təkrar giriş mümkün deyil.");
+        return;
+      }
+      currentStudent = name;
+      document.getElementById("startBox").classList.add("hidden");
+      document.getElementById("progressBox").classList.remove("hidden");
+      const form = document.getElementById("quizForm");
+      form.innerHTML = questions.map((item, i) => `
+        <div class="q">
+          <div class="q-title">${item.q}</div>
+          ${item.opts.map((o, j) => `
+            <label class="opt">
+              <input type="radio" name="q${i}" value="${j}" required onchange="updateProgress()" /> ${o}
+            </label>
+          `).join("")}
+        </div>
+      `).join("") + `<button type="submit">Sınağı bitir ✅</button>`;
+      form.classList.remove("hidden");
+      form.onsubmit = gradeQuiz;
+    }
+
+    function gradeQuiz(e) {
+      e.preventDefault();
+      let score = 0;
+      questions.forEach((item, i) => {
+        const picked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (picked && Number(picked.value) === item.ans) score += 5;
+      });
+      localStorage.setItem(normKey(currentStudent), String(score));
+      document.getElementById("quizForm").classList.add("hidden");
+      document.getElementById("progressBox").classList.add("hidden");
+      const res = document.getElementById("resultBox");
+      res.classList.remove("hidden");
+
+      if (score >= 90) {
+        res.innerHTML = `
+          <div class="cert">
+            <h2>🏆 SERTİFİKAT 🏆</h2>
+            <p>Məktəbəqədər 5 yaşlılar üçün onlayn sınaqda yüksək nəticə göstərdiyinə görə</p>
+            <div class="gold">${currentStudent}</div>
+            <p><strong>Nəticə: ${score} / 100 bal</strong></p>
+            <p>Müəllim: Məmmədova Günel</p>
+            <button onclick="window.print()">Çap et / Yadda saxla</button>
+          </div>`;
+      } else {
+        res.innerHTML = `
+          <div class="q" style="text-align:center;">
+            <h3>${currentStudent}</h3>
+            <p><strong>Nəticən: ${score} / 100 bal</strong></p>
+            <p>Sertifikat 90 və ya daha yüksək balda verilir. Növbəti həftə daha da yaxşı olacaq! 🌟</p>
+          </div>`;
+      }
+    }
+  </script>
+</body>
+</html>
